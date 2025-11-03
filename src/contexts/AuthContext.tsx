@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth'
 import type { User } from 'firebase/auth'
-import { ref, set, serverTimestamp } from 'firebase/database'
+import { ref, set, serverTimestamp, get } from 'firebase/database'
 import { auth, db } from '../lib/firebase'
 
 interface AuthContextType {
@@ -36,11 +36,28 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password)
     const user = userCredential.user
 
-    // Salvar dados do usuário no Realtime Database
+    // Gerar filter único numérico de 6 dígitos (100000-999999)
+    const generateSixDigit = () => Math.floor(100000 + Math.random() * 900000)
+    let filterCode: number = generateSixDigit()
+
+    // Garante unicidade usando um índice em filters/<codigo> -> uid
+    // Tenta algumas vezes até encontrar um livre
+    for (let attempts = 0; attempts < 10; attempts++) {
+      const filterRef = ref(db, `filters/${filterCode}`)
+      const existing = await get(filterRef)
+      if (!existing.exists()) {
+        await set(filterRef, user.uid)
+        break
+      }
+      filterCode = generateSixDigit()
+    }
+
+    // Salvar dados do usuário no Realtime Database com o filter
     await set(ref(db, `users/${user.uid}`), {
       name,
       email,
       userId: user.uid,
+      filter: filterCode,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     })

@@ -10,6 +10,7 @@ interface Video {
   url: string
   orientation: 'landscape' | 'portrait'
   userId: string
+  filter?: number
   data_publicacao: string
   views: number
 }

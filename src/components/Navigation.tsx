@@ -30,8 +30,8 @@ export const Navigation = ({ onLoginClick, isAuthenticated = false }: Navigation
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-12 sm:h-14 lg:h-16">
           {/* Logo */}
-          <div className="flex-shrink-0">
-            <a href="#" className="text-lg sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-purple-cta to-cyan-cta bg-clip-text text-transparent">
+          <div className="flex-shrink min-w-0">
+            <a href="#" className="text-base sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-purple-cta to-cyan-cta bg-clip-text text-transparent max-w-[60%] sm:max-w-none truncate">
               displays hub Ads
             </a>
           </div>
@@ -59,7 +59,7 @@ export const Navigation = ({ onLoginClick, isAuthenticated = false }: Navigation
           </div>
 
           {/* Botão Login/Dashboard */}
-          <div className="flex items-center space-x-2 sm:space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4 min-w-0">
             {!isAuthenticated ? (
               <button
                 onClick={onLoginClick}

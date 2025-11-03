@@ -98,10 +98,13 @@ export const PublishSection = () => {
     }
   }
 
-  const uploadVideoToAPI = async (file: File): Promise<string> => {
+  const uploadVideoToAPI = async (file: File, filter?: number): Promise<string> => {
     return new Promise((resolve, reject) => {
       const formData = new FormData()
       formData.append('video', file)
+      if (filter !== undefined) {
+        formData.append('filter', String(filter))
+      }
 
       const xhr = new XMLHttpRequest()
 
@@ -162,8 +165,17 @@ export const PublishSection = () => {
     setUploadProgress(0)
 
     try {
-      // Upload do vídeo para API
-      const videoUrl = await uploadVideoToAPI(file)
+      // Buscar filter do usuário
+      const userRef = ref(db, `users/${currentUser.uid}`)
+      const userSnap = await get(userRef)
+      const userData: any = userSnap.exists() ? userSnap.val() : null
+      const userFilter: number | undefined =
+        typeof userData?.filter === 'number'
+          ? userData.filter
+          : (userData?.filter != null ? Number(userData.filter) : undefined)
+
+      // Upload do vídeo para API (enviando filter)
+      const videoUrl = await uploadVideoToAPI(file, userFilter)
 
       // Obter próximo ID
       const videoId = await getNextVideoId()
@@ -181,6 +193,7 @@ export const PublishSection = () => {
         url: videoUrl,
         orientation,
         userId: currentUser.uid,
+        filter: userFilter,
         data_publicacao: new Date().toISOString(),
         views: 0,
       }
